@@ -1,0 +1,50 @@
+# Secrets & environment files
+.env
+.env.local
+.env.*.local
+*.env
+!.env.example
+master.key
+*.key
+*.pem
+*.crt
+*.csr
+*.mobileconfig
+
+# Persistent runtime data & SQLite databases
+data/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Go build & test artifacts
+/securedns
+/securedns.exe
+*.exe
+*.test
+*.out
+coverage.html
+coverage.out
+
+# Node & frontend build artifacts
+web/node_modules/
+web/dist/
+web/*.tsbuildinfo
+internal/web/dist/*
+!internal/web/dist/.gitkeep
+
+# Temporary files, logs & OS/IDE metadata
+tmp/
+*.log
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Local agent notes (kept private)
+AGENTS.md

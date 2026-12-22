@@ -1,0 +1,106 @@
+# =============================================================================
+# SecureDNS v2.1 — Generic Docker Compose Example
+# =============================================================================
+# Most runtime settings (Portal URL, DNS Base Domain, Pi-hole v6 API & DNS,
+# Wildcard ACME/NPM TLS, Google OAuth, Discord Bot/Webhook, and Local DNS
+# Shield) can be configured live inside the Setup Wizard or
+# Admin Portal -> Settings after startup.
+#
+# RECOMMENDED Pi-hole v6 setting on your existing `pihole` service:
+#   environment:
+#     - FTLCONF_dns_EDNS0ECS=true   # Required for per-device virtual IPs
+#     - FTLCONF_dns_listeningMode=all
+#     - FTLCONF_webserver_api_app_sudo=true
+#
+# If mounting a host directory into /data, ensure UID 1000 can write to it:
+#   mkdir -p ./data && sudo chown -R 1000:1000 ./data
+#
+# Note: `host.docker.internal:host-gateway` lets this container reach Pi-hole
+# running on the Docker host (whether in another Compose stack or natively).
+# =============================================================================
+
+services:
+  securedns:
+    image: ghcr.io/pressstartnz/securedns:latest
+    # To build from source instead of pulling the prebuilt multi-arch image:
+    # build:
+    #   context: .
+    #   dockerfile: Dockerfile
+    container_name: securedns
+    hostname: securedns
+    user: "1000:1000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+    # Container hardening
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    cap_add:
+      # Required so non-root UID 1000 can bind privileged TCP port 853 (DoT)
+      - NET_BIND_SERVICE
+    security_opt:
+      - no-new-privileges:true
+
+    ports:
+      # Public DNS-over-TLS (DoT) — forward router TCP 853 -> <server-lan-ip>:853
+      - "853:853"
+      # Web Portal & DoH endpoint. Put a reverse proxy (HTTPS :443) in front of
+      # this port — do NOT expose port 8080 directly to the internet.
+      # Tip: change to "127.0.0.1:8080:8080" if your reverse proxy runs on the host.
+      - "8080:8080"
+
+    volumes:
+      - ./data:/data
+      # Optional: read-only mount of Nginx Proxy Manager's Let's Encrypt
+      # directory if you choose TLS_MODE=npm instead of built-in ACME.
+      # Ensure UID 1000 can read live/ and archive/ on the host.
+      # - /path/to/npm/letsencrypt:/etc/letsencrypt:ro
+
+    environment:
+      # --- Container-level settings ---
+      - TZ=${TZ:-UTC}
+      - DATA_DIR=${DATA_DIR:-/data}
+      - HTTP_LISTEN=${HTTP_LISTEN:-:8080}
+      - DOT_LISTEN=${DOT_LISTEN:-:853}
+      # Optional: set to false to disable outbound GitHub Releases update checks
+      # - UPDATE_CHECK_ENABLED=${UPDATE_CHECK_ENABLED:-true}
+
+      # --- Optional Encryption Master Key (recommended for production) ---
+      # Generate with: openssl rand -hex 32
+      # If unset with REQUIRE_MASTER_KEY=false, a key is auto-generated at
+      # /data/master.key on first boot (BACK IT UP!).
+      # - MASTER_KEY=${MASTER_KEY}
+      # - REQUIRE_MASTER_KEY=${REQUIRE_MASTER_KEY:-true}
+
+      # --- Optional runtime overrides (UI Settings take precedence over Env) ---
+      # - PORTAL_URL=${PORTAL_URL:-}
+      # - DNS_BASE_DOMAIN=${DNS_BASE_DOMAIN:-}
+      # - TRUST_PROXY=${TRUST_PROXY:-true}
+      # - PIHOLE_DNS_ADDR=${PIHOLE_DNS_ADDR:-host.docker.internal:53}
+      # - PIHOLE_API_URL=${PIHOLE_API_URL:-http://host.docker.internal:8085}
+      # - PIHOLE_API_PASSWORD=${PIHOLE_API_PASSWORD:-}
+      # - DEVICE_SUBNET_PREFIX=${DEVICE_SUBNET_PREFIX:-198.18.200.0/24}
+      # - TLS_MODE=${TLS_MODE:-selfsigned}
+      # - ACME_EMAIL=${ACME_EMAIL:-}
+      # - ACME_DNS_PROVIDER=${ACME_DNS_PROVIDER:-}
+      # - ACME_STAGING=${ACME_STAGING:-false}
+      # - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}
+      # - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET:-}
+      # - DISCORD_BOT_TOKEN=${DISCORD_BOT_TOKEN:-}
+      # - DISCORD_CHANNEL_ID=${DISCORD_CHANNEL_ID:-}
+      # - DISCORD_ALLOWED_USER_IDS=${DISCORD_ALLOWED_USER_IDS:-}
+      # - DISCORD_WEBHOOK_URL=${DISCORD_WEBHOOK_URL:-}
+      # - LOCAL_BLOCKED_SUFFIXES=${LOCAL_BLOCKED_SUFFIXES:-.local,.lan,.home,.home.arpa,.internal,.localdomain,.dnsrelay}
+      # - LOCAL_BLOCKED_CIDRS=${LOCAL_BLOCKED_CIDRS:-}
+      # - UPSTREAM_FALLBACK_DNS=${UPSTREAM_FALLBACK_DNS:-}
+    # Optional: join an external Docker network shared with your reverse proxy
+    # networks:
+    #   - proxy
+
+# networks:
+#   proxy:
+#     external: true

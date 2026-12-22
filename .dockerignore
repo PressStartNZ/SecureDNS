@@ -1,0 +1,46 @@
+# Version control
+.git
+.gitignore
+
+# Secrets & local environment
+.env
+.env.*
+*.env
+master.key
+*.key
+*.pem
+*.crt
+*.csr
+*.mobileconfig
+
+# Runtime data & databases
+data/
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+
+# Dependencies & build outputs (rebuilt cleanly inside Docker)
+web/node_modules
+web/dist
+internal/web/dist/*
+!internal/web/dist/.gitkeep
+
+# Local binaries & test artifacts
+/securedns
+/securedns.exe
+*.exe
+*.test
+*.out
+coverage.*
+
+# Docs, Compose files & editor/OS noise
+*.md
+docker-compose*.yml
+compose*.yml
+.vscode
+.idea
+.DS_Store
+Thumbs.db
+tmp
+*.log
