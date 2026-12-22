@@ -4,7 +4,7 @@ import "strings"
 
 // Set at build time via -ldflags="-X securedns/internal/version.Version=... -X securedns/internal/version.Commit=... -X securedns/internal/version.BuildDate=...".
 var (
-	Version   = "v2.1.0"
+	Version   = "v2.2.0"
 	Commit    = "dev"
 	BuildDate = ""
 )

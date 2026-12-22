@@ -30,7 +30,7 @@ COPY --from=web-builder /src/internal/web/dist ./internal/web/dist
 
 ARG TARGETOS
 ARG TARGETARCH
-ARG APP_VERSION=v2.1.0
+ARG APP_VERSION=v2.2.0
 ARG APP_COMMIT=dev
 ARG APP_BUILD_DATE=""
 

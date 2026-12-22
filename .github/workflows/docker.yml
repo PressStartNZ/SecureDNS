@@ -22,6 +22,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
 
       - name: Set up Node.js
         uses: actions/setup-node@v5
@@ -57,6 +59,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
 
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v3
@@ -78,9 +82,24 @@ jobs:
           images: ghcr.io/${{ github.repository }}
           tags: |
             type=raw,value=latest,enable={{is_default_branch}}
+            type=raw,value=latest,enable={{is_tag}}
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
             type=sha,prefix=sha-
+
+      - name: Determine app version
+        id: appver
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            echo "version=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          else
+            LATEST_TAG=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)
+            if [[ -n "${LATEST_TAG}" ]]; then
+              echo "version=${LATEST_TAG}" >> "$GITHUB_OUTPUT"
+            else
+              echo "version=v2.2.${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+            fi
+          fi
 
       - name: Build and push Docker image
         uses: docker/build-push-action@v7
@@ -93,6 +112,6 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
           build-args: |
-            APP_VERSION=${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('v2.1.{0}', github.run_number) }}
+            APP_VERSION=${{ steps.appver.outputs.version }}
             APP_COMMIT=${{ github.sha }}
             APP_BUILD_DATE=${{ steps.meta.outputs.created }}
