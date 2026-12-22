@@ -1,5 +1,5 @@
 # =============================================================================
-# SecureDNS v2.1 — Generic Docker Compose Example
+# SecureDNS — Generic Docker Compose Example
 # =============================================================================
 # Most runtime settings (Portal URL, DNS Base Domain, Pi-hole v6 API & DNS,
 # Wildcard ACME/NPM TLS, Google OAuth, Discord Bot/Webhook, and Local DNS
@@ -71,15 +71,18 @@ services:
 
       # --- Optional Encryption Master Key (recommended for production) ---
       # Generate with: openssl rand -hex 32
-      # If unset with REQUIRE_MASTER_KEY=false, a key is auto-generated at
-      # /data/master.key on first boot (BACK IT UP!).
+      # Code default for REQUIRE_MASTER_KEY is false: if MASTER_KEY is unset,
+      # a key is auto-generated at /data/master.key (mode 0600) — BACK IT UP!
+      # Set REQUIRE_MASTER_KEY=true when supplying MASTER_KEY explicitly.
       # - MASTER_KEY=${MASTER_KEY}
       # - REQUIRE_MASTER_KEY=${REQUIRE_MASTER_KEY:-true}
 
       # --- Optional runtime overrides (UI Settings take precedence over Env) ---
+      # See .env.example for full descriptions and ACME provider credential vars.
       # - PORTAL_URL=${PORTAL_URL:-}
       # - DNS_BASE_DOMAIN=${DNS_BASE_DOMAIN:-}
       # - TRUST_PROXY=${TRUST_PROXY:-true}
+      # - PROBE_RETENTION_DAYS=${PROBE_RETENTION_DAYS:-30}
       # - PIHOLE_DNS_ADDR=${PIHOLE_DNS_ADDR:-host.docker.internal:53}
       # - PIHOLE_API_URL=${PIHOLE_API_URL:-http://host.docker.internal:8085}
       # - PIHOLE_API_PASSWORD=${PIHOLE_API_PASSWORD:-}
@@ -88,6 +91,9 @@ services:
       # - ACME_EMAIL=${ACME_EMAIL:-}
       # - ACME_DNS_PROVIDER=${ACME_DNS_PROVIDER:-}
       # - ACME_STAGING=${ACME_STAGING:-false}
+      # - LEGO_DISABLE_CNAME_SUPPORT=${LEGO_DISABLE_CNAME_SUPPORT:-true}
+      # - ACME_PROPAGATION_RESOLVERS=${ACME_PROPAGATION_RESOLVERS:-1.1.1.1:53,8.8.8.8:53}
+      # - MOBILECONFIG_SIGN_MODE=${MOBILECONFIG_SIGN_MODE:-auto}
       # - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}
       # - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET:-}
       # - DISCORD_BOT_TOKEN=${DISCORD_BOT_TOKEN:-}
@@ -96,6 +102,7 @@ services:
       # - DISCORD_WEBHOOK_URL=${DISCORD_WEBHOOK_URL:-}
       # - LOCAL_BLOCKED_SUFFIXES=${LOCAL_BLOCKED_SUFFIXES:-.local,.lan,.home,.home.arpa,.internal,.localdomain,.dnsrelay}
       # - LOCAL_BLOCKED_CIDRS=${LOCAL_BLOCKED_CIDRS:-}
+      # - TRUSTED_LAN_CIDRS=${TRUSTED_LAN_CIDRS:-10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,fc00::/7}
       # - UPSTREAM_FALLBACK_DNS=${UPSTREAM_FALLBACK_DNS:-}
     # Optional: join an external Docker network shared with your reverse proxy
     # networks:

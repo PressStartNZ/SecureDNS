@@ -107,9 +107,59 @@ sudo chown -R 1000:1000 ./data
 docker compose -f docker-compose.securedns.yml up -d
 ```
 
-- **Settings precedence:** **UI Settings (SQLite `app_settings`) > Environment Variables > Safe Defaults**.
+- **Settings precedence:** **UI Settings (SQLite `app_settings`) > [Environment Variables](#environment-variables) > Safe Defaults** (see [`.env.example`](.env.example) for the full list).
 - **First boot:** If `MASTER_KEY` is unset, a 32-byte key is auto-generated at `/data/master.key` (**back this file up!**). If `TLS_MODE` is unset (or initial ACME/NPM loading fails), SecureDNS falls back to an ephemeral self-signed certificate so the portal always starts cleanly.
 - **Health check:** `curl -fsS http://127.0.0.1:8080/healthz`
+
+---
+
+## Environment Variables
+
+SecureDNS boots with **zero required environment variables**. Most runtime settings are managed live inside the **Setup Wizard** or **Admin Portal → Settings** and stored in SQLite (`app_settings`), which always takes precedence over environment variables:
+
+```text
+UI Settings (SQLite app_settings)  >  Environment Variables  >  Safe Defaults
+```
+
+### Container-Level Variables
+
+These settings control the container process itself and are configured strictly via environment variables (Docker Compose, Portainer, or `docker run -e`):
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `MASTER_KEY` | *(auto-generated)* | 32-byte AES-256-GCM encryption key (**64 hex chars** or base64) used to encrypt stored secrets, device tokens, MFA credentials, and `.bak` backups. If unset with `REQUIRE_MASTER_KEY=false`, a key is generated at `<DATA_DIR>/master.key`. |
+| `REQUIRE_MASTER_KEY` | `false` | Set to `true` to refuse startup if `MASTER_KEY` is unset (recommended in production when supplying `MASTER_KEY` via environment variable). |
+| `TZ` | `UTC` | IANA timezone (e.g. `America/New_York`, `Europe/London`, `Australia/Sydney`). |
+| `DATA_DIR` | `/data` | Directory inside the container for the SQLite database, ACME certificates, and auto-generated `master.key`. |
+| `HTTP_LISTEN` | `:8080` | Internal listen address for the web portal and DoH endpoint (`/dns-query/<token>`). |
+| `DOT_LISTEN` | `:853` | Listen address for the stealth DNS-over-TLS relay. |
+| `UPDATE_CHECK_ENABLED` | `true` | Checks GitHub Releases every 6 hours to notify admins in the browser when a newer version is available. Set to `false` to disable outbound release checks. |
+
+### Master Key (`MASTER_KEY` vs `/data/master.key`)
+
+You can manage the encryption Master Key in either of two ways:
+
+1. **Supply `MASTER_KEY` as an environment variable (recommended for production / Portainer / Compose):**
+   Generate a random 32-byte key once:
+   ```bash
+   openssl rand -hex 32
+   ```
+   Then pass both variables to the container and save the key in your password manager:
+   ```yaml
+   environment:
+     - MASTER_KEY=<64-hex-char-key>
+     - REQUIRE_MASTER_KEY=true
+   ```
+   *(Or with `docker run`: add `-e MASTER_KEY=<64-hex-char-key> -e REQUIRE_MASTER_KEY=true`.)*
+
+2. **Use the auto-generated key file (default zero-env startup):**
+   If `MASTER_KEY` is omitted and `REQUIRE_MASTER_KEY=false`, SecureDNS generates a 64-character hex key on first boot and saves it to `<DATA_DIR>/master.key` (permissions `0600`). It is intentionally never displayed in the web UI — **copy its contents into your password manager**, because you will need it to decrypt secrets and restore encrypted `.bak` backups on a new host.
+
+### Optional Runtime Overrides
+
+Every setting available in the Setup Wizard and **Admin Portal → Settings** — including Portal URL, DNS Base Domain, Pi-hole v6 DNS/API/subnet, TLS/ACME & Apple `.mobileconfig` signing, Google OAuth, Discord Bot/Webhook, Local DNS Shield, and blocked probe retention — can also be pre-seeded via environment variables. Changes saved later in the UI take precedence immediately without restarting the container.
+
+See [`.env.example`](.env.example) for the complete commented list of all supported variables and [`docker-compose.securedns.yml`](docker-compose.securedns.yml) for a ready-to-edit Compose stack.
 
 ---
 
