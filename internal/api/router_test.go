@@ -1411,3 +1411,58 @@ func TestAdminUpdateEndpoints(t *testing.T) {
 		t.Fatalf("unexpected update-status response: %+v", statusBody)
 	}
 }
+
+func TestSPAFaviconServing(t *testing.T) {
+	srv, _, _ := newTestAPIServer(t)
+	icoBytes := []byte{0x00, 0x00, 0x01, 0x00, 0x01, 0x00, 0x10, 0x10, 0x00, 0x00, 0x01, 0x00, 0x20, 0x00, 0x00, 0x00, 0x00, 0x00, 0x16, 0x00, 0x00, 0x00}
+	pngBytes := []byte{0x89, 'P', 'N', 'G', '\r', '\n', 0x1a, '\n', 0x00, 0x00, 0x00, 0x0d}
+	srv.webFS = fstest.MapFS{
+		"index.html":  &fstest.MapFile{Data: []byte("<html><body>SecureDNS SPA</body></html>")},
+		"favicon.ico": &fstest.MapFile{Data: icoBytes},
+		"favicon.png": &fstest.MapFile{Data: pngBytes},
+	}
+	h := srv.Handler()
+
+	for _, tc := range []struct {
+		path    string
+		want    []byte
+		wantCTs []string
+	}{
+		{
+			path:    "/favicon.ico",
+			want:    icoBytes,
+			wantCTs: []string{"image/x-icon", "image/vnd.microsoft.icon"},
+		},
+		{
+			path:    "/favicon.ico?v=2",
+			want:    icoBytes,
+			wantCTs: []string{"image/x-icon", "image/vnd.microsoft.icon"},
+		},
+		{
+			path:    "/favicon.png",
+			want:    pngBytes,
+			wantCTs: []string{"image/png"},
+		},
+	} {
+		req := httptest.NewRequest(http.MethodGet, tc.path, nil)
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, req)
+		if rec.Code != http.StatusOK {
+			t.Fatalf("GET %s = %d, want 200", tc.path, rec.Code)
+		}
+		if !bytes.Equal(rec.Body.Bytes(), tc.want) {
+			t.Fatalf("GET %s body mismatch: got %q, want %q", tc.path, rec.Body.Bytes(), tc.want)
+		}
+		ct := rec.Header().Get("Content-Type")
+		matched := false
+		for _, wantCT := range tc.wantCTs {
+			if strings.HasPrefix(ct, wantCT) {
+				matched = true
+				break
+			}
+		}
+		if !matched {
+			t.Fatalf("GET %s Content-Type = %q, want one of %v", tc.path, ct, tc.wantCTs)
+		}
+	}
+}
