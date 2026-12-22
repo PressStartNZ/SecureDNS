@@ -26,6 +26,34 @@ Share your Pi-hole ad-blocking securely with friends and family over **DNS-over-
 
 ---
 
+## Screenshots
+
+![SecureDNS Admin Overview](docs/screenshots/admin-overview.png)
+*Admin Overview — Pi-hole v6 EDNS0 ECS health, wildcard TLS certificate status, Discord Bot status, and relay metrics.*
+
+![SecureDNS Stealth & Probes](docs/screenshots/stealth-probes.png)
+*Stealth & Probes — Pre-TLS zero-byte drops, auto-banning, LAN filter toggle, and origin lookup for unauthorized probes.*
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/screenshots/admin-settings.png" alt="Admin Settings & Live Configuration" /><br />
+      <sub><strong>Admin Settings</strong> — Live hot-reloaded configuration with AES-256-GCM encrypted secrets</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/screenshots/setup-wizard.png" alt="Interactive Setup Wizard" /><br />
+      <sub><strong>Setup Wizard</strong> — Guided 7-step first-run onboarding</sub>
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="docs/screenshots/login.png" alt="SecureDNS Login Portal" width="65%" /><br />
+  <sub><strong>Login Portal</strong> — Unified Google Sign-In, Passkey/WebAuthn, and password login</sub>
+</p>
+
+---
+
 ## Architecture
 
 ```mermaid
