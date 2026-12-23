@@ -597,7 +597,7 @@ export function DevicesPage({ authStatus }: { authStatus: AuthStatus }) {
                             onClick={() => setEndpointProtocols((prev) => ({ ...prev, [device.id]: 'dot' }))}
                             aria-pressed={protocol === 'dot'}
                             title="DNS-over-TLS hostname (port 853)"
-                            className={`rounded-md px-2 py-0.5 text-[10px] font-semibold transition ${
+                            className={`rounded-md px-2 py-0.5 text-[10px] font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/60 ${
                               protocol === 'dot'
                                 ? 'bg-gradient-to-r from-cyan-500 to-blue-600 text-white'
                                 : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white'
@@ -610,7 +610,7 @@ export function DevicesPage({ authStatus }: { authStatus: AuthStatus }) {
                             onClick={() => setEndpointProtocols((prev) => ({ ...prev, [device.id]: 'doh' }))}
                             aria-pressed={protocol === 'doh'}
                             title="DNS-over-HTTPS URL (port 443)"
-                            className={`rounded-md px-2 py-0.5 text-[10px] font-semibold transition ${
+                            className={`rounded-md px-2 py-0.5 text-[10px] font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/60 ${
                               protocol === 'doh'
                                 ? 'bg-gradient-to-r from-cyan-500 to-blue-600 text-white'
                                 : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white'
@@ -620,10 +620,10 @@ export function DevicesPage({ authStatus }: { authStatus: AuthStatus }) {
                           </button>
                         </div>
                       </div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex min-h-[2.5rem] items-center gap-2">
                         <code
                           title={endpointValue}
-                          className="min-w-0 flex-1 truncate font-mono text-xs text-slate-800 dark:text-cyan-300"
+                          className="min-w-0 flex-1 select-all break-all font-mono text-xs leading-relaxed text-slate-800 dark:text-cyan-300"
                         >
                           {endpointValue}
                         </code>
@@ -637,7 +637,7 @@ export function DevicesPage({ authStatus }: { authStatus: AuthStatus }) {
                       </p>
                       <code
                         title={endpointValue}
-                        className="block truncate font-mono text-xs text-slate-700 opacity-75 dark:text-slate-300"
+                        className="block select-all break-all font-mono text-xs leading-relaxed text-slate-700 opacity-75 dark:text-slate-300"
                       >
                         {endpointValue}
                       </code>
