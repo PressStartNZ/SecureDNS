@@ -620,10 +620,10 @@ export function DevicesPage({ authStatus }: { authStatus: AuthStatus }) {
                           </button>
                         </div>
                       </div>
-                      <div className="flex min-h-[2.5rem] items-center gap-2">
+                      <div className="flex items-center gap-2">
                         <code
                           title={endpointValue}
-                          className="min-w-0 flex-1 select-all break-all font-mono text-xs leading-relaxed text-slate-800 dark:text-cyan-300"
+                          className="endpoint-scroll min-w-0 flex-1 overflow-x-auto whitespace-nowrap select-all py-0.5 font-mono text-xs text-slate-800 dark:text-cyan-300"
                         >
                           {endpointValue}
                         </code>
@@ -637,7 +637,7 @@ export function DevicesPage({ authStatus }: { authStatus: AuthStatus }) {
                       </p>
                       <code
                         title={endpointValue}
-                        className="block select-all break-all font-mono text-xs leading-relaxed text-slate-700 opacity-75 dark:text-slate-300"
+                        className="endpoint-scroll block overflow-x-auto whitespace-nowrap select-all py-0.5 font-mono text-xs text-slate-700 opacity-75 dark:text-slate-300"
                       >
                         {endpointValue}
                       </code>

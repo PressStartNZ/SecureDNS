@@ -119,6 +119,24 @@
   background: rgba(100, 116, 139, 0.55);
 }
 
+.endpoint-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(100, 116, 139, 0.35) transparent;
+}
+.endpoint-scroll::-webkit-scrollbar {
+  height: 4px;
+}
+.endpoint-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.endpoint-scroll::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.35);
+  border-radius: 9999px;
+}
+.endpoint-scroll:hover::-webkit-scrollbar-thumb {
+  background: rgba(56, 189, 248, 0.5);
+}
+
 @keyframes fadeInUp {
   from {
     opacity: 0;
