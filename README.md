@@ -242,7 +242,7 @@ Devices connect to `<token>.dns.yourdomain.com:853` (DoT) and `https://securedns
 
 ### Step 5: Client Setup
 
-Once a device is approved in the portal, open its **Setup Guide** modal:
+Once a device is approved in the portal, copy its **DoT** hostname or **DoH** URL directly from the device card (using the built-in **DoT / DoH** toggle, defaulted by platform) or open its **Setup Guide** modal:
 
 - **Android (9+):** **Settings → Network & internet → Private DNS → Private DNS provider hostname** → `<token>.dns.yourdomain.com`
 - **iOS / iPadOS / macOS:** Click **Download .mobileconfig** (DoT or DoH) and install under **VPN & Device Management** (iOS) or **Privacy & Security → Profiles** (macOS).

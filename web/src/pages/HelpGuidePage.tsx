@@ -186,7 +186,7 @@ export function HelpGuidePage({
             </li>
             <li>Set up multi-factor authentication (Passkey/biometrics or an Authenticator app) and save your single-use recovery codes.</li>
             <li>Open <strong>My Devices → Register Device</strong>, name your phone or laptop, and wait for approval.</li>
-            <li>Once active, open the device&apos;s <strong>Setup Guide</strong> to copy your Private DNS hostname (Android), download your <code>.mobileconfig</code> profile (iOS/macOS), or copy your DoH URL (Windows/Browsers).</li>
+            <li>Once active, copy your DoT hostname or DoH URL directly from the device card (toggle between <strong>DoT</strong> and <strong>DoH</strong> as needed), or open the device&apos;s <strong>Setup Guide</strong> for step-by-step instructions and Apple <code>.mobileconfig</code> downloads.</li>
           </ol>
         ),
       },
@@ -245,7 +245,7 @@ export function HelpGuidePage({
             </div>
             <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5 text-xs leading-relaxed text-slate-600 dark:border-white/[0.07] dark:bg-white/[0.025] dark:text-slate-300">
               <p className="mb-1 font-semibold text-slate-900 dark:text-white">Windows &amp; Browsers (Chrome, Edge, Firefox)</p>
-              Enable <strong>Secure DNS / DNS over HTTPS</strong> → Custom → paste your unique DoH URL from the Setup Guide (format: <code>{portalUrl}/dns-query/&lt;token&gt;</code>). On Windows, browser Secure DNS is the easiest option since it natively supports tokenized DoH paths.
+              Enable <strong>Secure DNS / DNS over HTTPS</strong> → Custom → paste your unique DoH URL from the device card or Setup Guide (format: <code>{portalUrl}/dns-query/&lt;token&gt;</code>). On Windows, browser Secure DNS is the easiest option since it natively supports tokenized DoH paths.
             </div>
             <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5 text-xs leading-relaxed text-slate-600 dark:border-white/[0.07] dark:bg-white/[0.025] dark:text-slate-300">
               <p className="mb-1 font-semibold text-slate-900 dark:text-white">Pending Devices Are Hidden</p>
