@@ -8,7 +8,7 @@ Only the latest published release receives security updates.
 
 | Version | Supported |
 | --- | --- |
-| `latest` (`v2.1.x`) | :white_check_mark: |
+| `latest` (`v2.2.x`) | :white_check_mark: |
 | Older versions | :x: |
 
 ## Reporting a Vulnerability
@@ -22,12 +22,9 @@ When reporting, please include:
 - Steps to reproduce (or a minimal proof of concept).
 - The SecureDNS version, deployment mode (Docker / reverse proxy / TLS mode), and relevant sanitized logs.
 
-### Response Expectations
+### Please Note
 
-As a solo-maintained project, I aim to:
-- Acknowledge valid reports within **3–5 days**.
-- Share a remediation plan or patch timeline once the issue is confirmed.
-- Credit reporters in the release notes if desired once a fix is published.
+SecureDNS is a solo hobbyist project maintained in my spare time. While I appreciate every responsible disclosure, I cannot guarantee response times or fix timelines—it may take a while for me to review and address a report. If desired, reporters can be credited in the release notes once a fix is published.
 
 ## Defense-in-Depth Architecture
 
