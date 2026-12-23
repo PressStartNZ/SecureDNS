@@ -77,6 +77,22 @@ function getDeviceEndpoints(device: Device, authStatus: AuthStatus) {
   return { dotHostname, dohUrl, hasToken: Boolean(token || device.dotHostname || device.hostname || device.dohUrl) }
 }
 
+type EndpointProtocol = 'dot' | 'doh'
+
+function getDefaultProtocol(platform: string): EndpointProtocol {
+  switch ((platform || '').toLowerCase()) {
+    case 'windows':
+    case 'other':
+    case 'browser':
+      return 'doh'
+    case 'android':
+    case 'ios':
+    case 'macos':
+    default:
+      return 'dot'
+  }
+}
+
 type GuideTab = 'android' | 'apple' | 'windows'
 
 function DeviceSetupModal({
@@ -371,6 +387,7 @@ export function DevicesPage({ authStatus }: { authStatus: AuthStatus }) {
   const [platform, setPlatform] = useState<DevicePlatform>('android')
   const [submitting, setSubmitting] = useState(false)
   const [guideDevice, setGuideDevice] = useState<Device | null>(null)
+  const [endpointProtocols, setEndpointProtocols] = useState<Record<string, EndpointProtocol>>({})
   const [deleteTarget, setDeleteTarget] = useState<Device | null>(null)
   const [deleting, setDeleting] = useState(false)
 
@@ -537,7 +554,9 @@ export function DevicesPage({ authStatus }: { authStatus: AuthStatus }) {
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {devices.map((device) => {
-            const { dotHostname, hasToken } = getDeviceEndpoints(device, authStatus)
+            const { dotHostname, dohUrl, hasToken } = getDeviceEndpoints(device, authStatus)
+            const protocol = endpointProtocols[device.id] ?? getDefaultProtocol(device.platform)
+            const endpointValue = protocol === 'doh' ? dohUrl : dotHostname
             return (
               <Card
                 key={device.id}
@@ -564,14 +583,51 @@ export function DevicesPage({ authStatus }: { authStatus: AuthStatus }) {
                   {/* Endpoint preview */}
                   {device.status === 'active' && hasToken ? (
                     <div className="mt-4 rounded-xl border border-slate-200/80 bg-slate-50/80 p-3 dark:border-sky-400/[0.10] dark:bg-[#060d18]/80">
-                      <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                        Private DNS Hostname
-                      </p>
+                      <div className="mb-1.5 flex items-center justify-between gap-2">
+                        <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                          {protocol === 'doh' ? 'DoH URL' : 'DoT Hostname'}
+                        </p>
+                        <div
+                          className="inline-flex shrink-0 rounded-lg border border-slate-200 bg-white p-0.5 dark:border-sky-400/[0.14] dark:bg-[#0a1526]"
+                          role="group"
+                          aria-label={`Protocol for ${device.name}`}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => setEndpointProtocols((prev) => ({ ...prev, [device.id]: 'dot' }))}
+                            aria-pressed={protocol === 'dot'}
+                            title="DNS-over-TLS hostname (port 853)"
+                            className={`rounded-md px-2 py-0.5 text-[10px] font-semibold transition ${
+                              protocol === 'dot'
+                                ? 'bg-gradient-to-r from-cyan-500 to-blue-600 text-white'
+                                : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white'
+                            }`}
+                          >
+                            DoT
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setEndpointProtocols((prev) => ({ ...prev, [device.id]: 'doh' }))}
+                            aria-pressed={protocol === 'doh'}
+                            title="DNS-over-HTTPS URL (port 443)"
+                            className={`rounded-md px-2 py-0.5 text-[10px] font-semibold transition ${
+                              protocol === 'doh'
+                                ? 'bg-gradient-to-r from-cyan-500 to-blue-600 text-white'
+                                : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white'
+                            }`}
+                          >
+                            DoH
+                          </button>
+                        </div>
+                      </div>
                       <div className="flex items-center gap-2">
-                        <code className="min-w-0 flex-1 truncate font-mono text-xs text-slate-800 dark:text-cyan-300">
-                          {dotHostname}
+                        <code
+                          title={endpointValue}
+                          className="min-w-0 flex-1 truncate font-mono text-xs text-slate-800 dark:text-cyan-300"
+                        >
+                          {endpointValue}
                         </code>
-                        <CopyButton value={dotHostname} size="xs" />
+                        <CopyButton value={endpointValue} size="xs" />
                       </div>
                     </div>
                   ) : device.status === 'paused' && hasToken ? (
@@ -579,8 +635,11 @@ export function DevicesPage({ authStatus }: { authStatus: AuthStatus }) {
                       <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">
                         Paused — Queries Temporarily Blocked
                       </p>
-                      <code className="block truncate font-mono text-xs text-slate-700 opacity-75 dark:text-slate-300">
-                        {dotHostname}
+                      <code
+                        title={endpointValue}
+                        className="block truncate font-mono text-xs text-slate-700 opacity-75 dark:text-slate-300"
+                      >
+                        {endpointValue}
                       </code>
                     </div>
                   ) : (
